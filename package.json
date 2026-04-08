@@ -1,0 +1,13 @@
+{
+  "name": "ai-smartqs",
+  "version": "1.0.0",
+  "description": "冷链快递智能问答系统",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "vercel": "^32.0.0"
+  }
+}

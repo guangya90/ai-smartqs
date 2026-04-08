@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷链快递智能问答系统</title>
+    <style>
+        /* ===== 全局样式 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* 主色调 */
+            --primary-500: #3B82F6;
+            --primary-600: #2563EB;
+            --primary-100: #DBEAFE;
+            --primary-50: #EFF6FF;
+            
+            /* 中性色 */
+            --gray-900: #111827;
+            --gray-700: #374151;
+            --gray-500: #6B7280;
+            --gray-300: #D1D5DB;
+            --gray-100: #F3F4F6;
+            --gray-50: #F9FAFB;
+            --white: #FFFFFF;
+            
+            /* 语义色 */
+            --success-500: #10B981;
+            --success-100: #D1FAE5;
+            --error-500: #EF4444;
+            --error-100: #FEE2E5;
+            
+            /* 间距 */
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 20px;
+            --space-6: 24px;
+            --space-8: 32px;
+            --space-10: 40px;
+            
+            /* 圆角 */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            
+            /* 阴影 */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", 
+                         "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                         "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-700);
+            line-height: 1.5;
+        }
+
+        /* ===== 容器 ===== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-4);
+        }
+
+        /* ===== 头部 ===== */
+        .header {
+            background: var(--white);
+            border-bottom: 1px solid var(--gray-300);
+            padding: var(--space-4) 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .logo-icon {
+            font-size: 24px;
+        }
+
+        .nav {
+            display: flex;
+            gap: var(--space-4);
+        }
+
+        .nav-btn {
+            padding: var(--space-2) var(--space-4);
+            background: transparent;
+            border: none;
+            color: var(--gray-700);
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: all 0.15s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--gray-100);
+        }
+
+        .nav-btn.active {
+            background: var(--primary-50);
+            color: var(--primary-600);
+        }
+
+        /* ===== 主内容区 ===== */
+        .main {
+            padding: var(--space-8) 0;
+            min-height: calc(100vh - 120px);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* ===== Hero 区域 ===== */
+        .hero {
+            text-align: center;
+            padding: var(--space-10) 0;
+        }
+
+        .hero-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: var(--space-4);
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+            color: var(--gray-500);
+            margin-bottom: var(--space-8);
+        }
+
+        /* ===== 搜索框 ===== */
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto var(--space-8);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 var(--space-6);
+            padding-left: 48px;
+            font-size: 16px;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius-lg);
+            background: var(--white);
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: var(--space-4);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+            font-size: 20px;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: var(--space-4);
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray-400);
+            cursor: pointer;
+            font-size: 18px;
+            display: none;
+        }
+
+        .search-input:not(:placeholder-shown) + .search-icon + .search-clear {
+            display: block;
+        }
+
+        /* ===== 热门问题 ===== */
+        .section {
+            margin-bottom: var(--space-8);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: var(--space-4);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .hot-questions {
+            display: grid;
+            gap: var(--space-3);
+        }
+
+        .question-item {
+            background: var(--white);
+            padding: var(--space-4);
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .question-item:hover {
+            border-color: var(--primary-500);
+            background: var(--primary-50);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .question-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--gray-900);
+            margin-bottom: var(--space-2);
+        }
+
+        .question-meta {
+            display: flex;
+            gap: var(--space-3);
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .tag {
+            padding: var(--space-1) var(--space-2);
+            background: var(--gray-100);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        /* ===== 分类卡片 ===== */
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .category-card {
+            background: var(--white);
+            padding: var(--space-6);
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .category-card:hover {
+            border-color: var(--primary-500);
+            background: var(--primary-50);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .category-icon {
+            font-size: 32px;
+            margin-bottom: var(--space-2);
+        }
+
+        .category-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-900);
+        }
+
+        .category-count {
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-top: var(--space-1);
+        }
+
+        /* ===== 问题列表页 ===== */
+        .search-result-header {
+            margin-bottom: var(--space-6);
+        }
+
+        .search-keyword {
+            color: var(--primary-600);
+            font-weight: 500;
+        }
+
+        .result-count {
+            color: var(--gray-500);
+            font-size: 14px;
+        }
+
+        /* ===== 答案详情页 ===== */
+        .answer-container {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--gray-300);
+            padding: var(--space-6);
+        }
+
+        .answer-header {
+            padding-bottom: var(--space-4);
+            border-bottom: 1px solid var(--gray-300);
+            margin-bottom: var(--space-4);
+        }
+
+        .answer-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: var(--space-3);
+        }
+
+        .answer-content {
+            font-size: 16px;
+            line-height: 1.75;
+            color: var(--gray-700);
+        }
+
+        .answer-content h4 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-top: var(--space-4);
+            margin-bottom: var(--space-2);
+        }
+
+        .answer-content ul {
+            margin-left: var(--space-6);
+            margin-top: var(--space-2);
+        }
+
+        .answer-content li {
+            margin-bottom: var(--space-2);
+        }
+
+        .answer-image {
+            max-width: 100%;
+            border-radius: var(--radius-md);
+            margin: var(--space-4) 0;
+        }
+
+        .feedback-section {
+            margin-top: var(--space-6);
+            padding-top: var(--space-4);
+            border-top: 1px solid var(--gray-300);
+        }
+
+        .feedback-question {
+            font-size: 14px;
+            color: var(--gray-700);
+            margin-bottom: var(--space-3);
+        }
+
+        .feedback-buttons {
+            display: flex;
+            gap: var(--space-3);
+        }
+
+        .feedback-btn {
+            padding: var(--space-2) var(--space-4);
+            border: 1px solid var(--gray-300);
+            background: var(--white);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .feedback-btn:hover {
+            background: var(--gray-100);
+        }
+
+        .feedback-btn.active {
+            background: var(--primary-50);
+            border-color: var(--primary-500);
+            color: var(--primary-600);
+        }
+
+        /* ===== 管理页面 ===== */
+        .admin-container {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--gray-300);
+            padding: var(--space-6);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-6);
+        }
+
+        .admin-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .btn-primary {
+            padding: var(--space-3) var(--space-5);
+            background: var(--primary-500);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-600);
+        }
+
+        .btn-secondary {
+            padding: var(--space-3) var(--space-5);
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        /* ===== 表单 ===== */
+        .form-group {
+            margin-bottom: var(--space-4);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: var(--space-2);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--space-3);
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            transition: all 0.15s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        /* ===== 图片上传 ===== */
+        .image-upload {
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius-md);
+            padding: var(--space-8);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .image-upload:hover {
+            border-color: var(--primary-500);
+            background: var(--primary-50);
+        }
+
+        .image-upload-icon {
+            font-size: 32px;
+            color: var(--gray-400);
+            margin-bottom: var(--space-2);
+        }
+
+        .image-upload-text {
+            font-size: 14px;
+            color: var(--gray-500);
+        }
+
+        .image-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: var(--space-3);
+            margin-top: var(--space-3);
+        }
+
+        .preview-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--gray-300);
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-remove {
+            position: absolute;
+            top: var(--space-1);
+            right: var(--space-1);
+            width: 24px;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== 表格 ===== */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: var(--space-3) var(--space-4);
+            text-align: left;
+            border-bottom: 1px solid var(--gray-300);
+        }
+
+        th {
+            background: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-900);
+            font-size: 14px;
+        }
+
+        td {
+            font-size: 14px;
+            color: var(--gray-700);
+        }
+
+        tr:hover {
+            background: var(--gray-50);
+        }
+
+        .action-btn {
+            padding: var(--space-1) var(--space-3);
+            margin-right: var(--space-2);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.15s ease;
+        }
+
+        .action-btn-edit {
+            background: var(--primary-100);
+            color: var(--primary-600);
+        }
+
+        .action-btn-delete {
+            background: var(--error-100);
+            color: var(--error-500);
+        }
+
+        /* ===== 模态框 ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: var(--space-6);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-4);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--gray-500);
+            cursor: pointer;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-3);
+            margin-top: var(--space-6);
+        }
+
+        /* ===== 返回按钮 ===== */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            background: none;
+            border: none;
+            color: var(--gray-700);
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: var(--space-4);
+        }
+
+        .back-btn:hover {
+            color: var(--primary-600);
+        }
+
+        /* ===== Toast 提示 ===== */
+        .toast {
+            position: fixed;
+            top: var(--space-6);
+            right: var(--space-6);
+            padding: var(--space-3) var(--space-5);
+            background: var(--gray-900);
+            color: var(--white);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            z-index: 2000;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success {
+            background: var(--success-500);
+        }
+
+        .toast.error {
+            background: var(--error-500);
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: var(--space-3);
+            }
+
+            .nav {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .hero-title {
+                font-size: 24px;
+            }
+
+            .categories {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: var(--space-4);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🚚</span>
+                    <span>冷链快递智能助手</span>
+                </div>
+                <nav class="nav">
+                    <button class="nav-btn active" onclick="showPage('home')">首页</button>
+                    <button class="nav-btn" onclick="showPage('admin')">管理后台</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main">
+        <div class="container">
+            <!-- 首页 -->
+            <div id="page-home" class="page active">
+                <!-- Hero 区域 -->
+                <div class="hero">
+                    <h1 class="hero-title">冷链快递智能问答助手</h1>
+                    <p class="hero-subtitle">快速查找问题解决方案，减轻运营压力</p>
+                    
+                    <!-- 搜索框 -->
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input 
+                                type="text" 
+                                class="search-input" 
+                                placeholder="输入问题关键词..."
+                                id="searchInput"
+                                oninput="handleSearch()"
+                            >
+                            <span class="search-icon">🔍</span>
+                            <button class="search-clear" onclick="clearSearch()">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 搜索结果区域 -->
+                <div id="searchResults" style="display: none;">
+                    <div class="search-result-header">
+                        <h2 class="section-title">搜索结果</h2>
+                        <p class="result-count">找到 <span id="resultCount">0</span> 个相关问题</p>
+                    </div>
+                    <div class="hot-questions" id="resultList"></div>
+                </div>
+
+                <!-- 热门问题 -->
+                <div class="section" id="hotSection">
+                    <h2 class="section-title">🔥 热门问题</h2>
+                    <div class="hot-questions" id="hotQuestions"></div>
+                </div>
+
+                <!-- 问题分类 -->
+                <div class="section">
+                    <h2 class="section-title">📂 问题分类</h2>
+                    <div class="categories" id="categories"></div>
+                </div>
+            </div>
+
+            <!-- 问题列表页 -->
+            <div id="page-list" class="page">
+                <button class="back-btn" onclick="showPage('home')">← 返回首页</button>
+                
+                <div class="search-result-header">
+                    <h2 class="section-title">
+                        <span id="categoryTitle">问题列表</span>
+                    </h2>
+                    <p class="result-count">共 <span id="listCount">0</span> 个问题</p>
+                </div>
+                
+                <div class="hot-questions" id="questionList"></div>
+            </div>
+
+            <!-- 答案详情页 -->
+            <div id="page-detail" class="page">
+                <button class="back-btn" onclick="goBack()">← 返回</button>
+                
+                <div class="answer-container">
+                    <div class="answer-header">
+                        <h1 class="answer-title" id="answerTitle"></h1>
+                        <div class="question-meta" id="answerMeta"></div>
+                    </div>
+                    
+                    <div class="answer-content" id="answerContent"></div>
+                    
+                    <div class="feedback-section">
+                        <p class="feedback-question">这个答案有帮助吗？</p>
+                        <div class="feedback-buttons">
+                            <button class="feedback-btn" onclick="submitFeedback(true)">
+                                👍 有帮助
+                            </button>
+                            <button class="feedback-btn" onclick="submitFeedback(false)">
+                                👎 没帮助
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 管理后台 -->
+            <div id="page-admin" class="page">
+                <div class="admin-container">
+                    <div class="admin-header">
+                        <h1 class="admin-title">问题管理</h1>
+                        <button class="btn-primary" onclick="openAddModal()">+ 添加问题</button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>问题标题</th>
+                                    <th>分类</th>
+                                    <th>标签</th>
+                                    <th>查询次数</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="questionTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 添加/编辑问题模态框 -->
+    <div class="modal" id="questionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">添加问题</h2>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            
+            <form id="questionForm">
+                <div class="form-group">
+                    <label class="form-label">问题标题 *</label>
+                    <input type="text" class="form-input" id="questionTitle" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">问题分类 *</label>
+                    <select class="form-input form-select" id="questionCategory" required>
+                        <option value="">请选择分类</option>
+                        <option value="运输">运输</option>
+                        <option value="包装">包装</option>
+                        <option value="温控">温控</option>
+                        <option value="客诉">客诉</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">标签（用逗号分隔）</label>
+                    <input type="text" class="form-input" id="questionTags" placeholder="例如：温度,异常,处理">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">答案内容 *</label>
+                    <textarea class="form-input form-textarea" id="questionAnswer" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">添加图片</label>
+                    <div class="image-upload" onclick="document.getElementById('imageInput').click()">
+                        <div class="image-upload-icon">📷</div>
+                        <p class="image-upload-text">点击上传图片</p>
+                    </div>
+                    <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageUpload(event)">
+                    <div class="image-preview" id="imagePreview"></div>
+                </div>
+            </form>
+            
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn-primary" onclick="saveQuestion()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ===== 数据存储 =====
+        let questions = [
+            {
+                id: 1,
+                title: '冷链运输温度异常如何处理？',
+                category: '运输',
+                tags: ['温度', '异常', '处理'],
+                answer: `<h4>当发现冷链运输温度异常时，请按以下步骤处理：</h4>
+                
+                <h4>1. 立即检查</h4>
+                <ul>
+                    <li>确认温度记录仪数据</li>
+                    <li>检查冷藏设备运行状态</li>
+                    <li>核实异常时间段</li>
+                </ul>
+                
+                <h4>2. 应急处理</h4>
+                <ul>
+                    <li>开启备用制冷设备</li>
+                    <li>联系就近站点支援</li>
+                    <li>记录异常情况</li>
+                </ul>
+                
+                <h4>3. 上报流程</h4>
+                <ul>
+                    <li>填写《温度异常报告表》</li>
+                    <li>上报区域主管</li>
+                    <li>通知客户说明情况</li>
+                </ul>`,
+                images: [],
+                viewCount: 128,
+                helpful: 45,
+                notHelpful: 3
+            },
+            {
+                id: 2,
+                title: '快件延误怎么处理？',
+                category: '运输',
+                tags: ['延误', '处理', '流程'],
+                answer: `<h4>快件延误处理流程：</h4>
+                
+                <h4>1. 确认延误原因</h4>
+                <ul>
+                    <li>天气原因（暴雨、大雪等）</li>
+                    <li>交通管制</li>
+                    <li>车辆故障</li>
+                    <li>其他不可抗力</li>
+                </ul>
+                
+                <h4>2. 客户沟通</h4>
+                <ul>
+                    <li>主动联系客户说明情况</li>
+                    <li>告知预计送达时间</li>
+                    <li>提供解决方案（退款、补偿等）</li>
+                </ul>
+                
+                <h4>3. 后续跟进</h4>
+                <ul>
+                    <li>跟踪快件状态</li>
+                    <li>确保按时送达</li>
+                    <li>回访客户满意度</li>
+                </ul>`,
+                images: [],
+                viewCount: 89,
+                helpful: 32,
+                notHelpful: 5
+            },
+            {
+                id: 3,
+                title: '冷链包装标准是什么？',
+                category: '包装',
+                tags: ['包装', '标准', '规范'],
+                answer: `<h4>冷链包装标准：</h4>
+                
+                <h4>1. 包装材料</h4>
+                <ul>
+                    <li>保温箱：EPS/EPP/PU材质</li>
+                    <li>冰袋/干冰：根据温度要求选择</li>
+                    <li>温度记录仪：全程监控</li>
+                </ul>
+                
+                <h4>2. 温度分类</h4>
+                <ul>
+                    <li>冷冻（-18℃以下）：冰淇淋、速冻食品</li>
+                    <li>冷藏（0-8℃）：生鲜、乳制品</li>
+                    <li>恒温（8-15℃）：巧克力、药品</li>
+                </ul>
+                
+                <h4>3. 包装要求</h4>
+                <ul>
+                    <li>密封性好，防止冷气外泄</li>
+                    <li>抗压强度足够</li>
+                    <li>标识清晰（温度、方向、易碎）</li>
+                </ul>`,
+                images: [],
+                viewCount: 156,
+                helpful: 67,
+                notHelpful: 2
+            },
+            {
+                id: 4,
+                title: '客户投诉温度不达标怎么处理？',
+                category: '客诉',
+                tags: ['客诉', '温度', '处理'],
+                answer: `<h4>客户投诉温度不达标处理流程：</h4>
+                
+                <h4>1. 接收投诉</h4>
+                <ul>
+                    <li>记录投诉详情（时间、温度、快件号）</li>
+                    <li>安抚客户情绪</li>
+                    <li>承诺处理时限</li>
+                </ul>
+                
+                <h4>2. 调查核实</h4>
+                <ul>
+                    <li>调取温度记录仪数据</li>
+                    <li>核实运输过程</li>
+                    <li>确认责任归属</li>
+                </ul>
+                
+                <h4>3. 解决方案</h4>
+                <ul>
+                    <li>如属我方责任：全额退款+补偿</li>
+                    <li>如属不可抗力：说明情况+部分补偿</li>
+                    <li>如属客户原因：耐心解释</li>
+                </ul>`,
+                images: [],
+                viewCount: 78,
+                helpful: 28,
+                notHelpful: 4
+            },
+            {
+                id: 5,
+                title: '温度记录仪数据如何导出？',
+                category: '温控',
+                tags: ['温控', '数据', '导出'],
+                answer: `<h4>温度记录仪数据导出步骤：</h4>
+                
+                <h4>1. 连接设备</h4>
+                <ul>
+                    <li>使用USB线连接记录仪和电脑</li>
+                    <li>或使用蓝牙连接（部分型号）</li>
+                </ul>
+                
+                <h4>2. 打开软件</h4>
+                <ul>
+                    <li>启动温度记录仪配套软件</li>
+                    <li>选择对应设备</li>
+                </ul>
+                
+                <h4>3. 导出数据</h4>
+                <ul>
+                    <li>点击"读取数据"</li>
+                    <li>选择导出格式（PDF/Excel）</li>
+                    <li>保存到指定位置</li>
+                </ul>`,
+                images: [],
+                viewCount: 67,
+                helpful: 25,
+                notHelpful: 1
+            }
+        ];
+
+        let currentQuestion = null;
+        let uploadedImages = [];
+        let previousPage = 'home';
+
+        // ===== 页面导航 =====
+        function showPage(pageName) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // 显示目标页面
+            document.getElementById(`page-${pageName}`).classList.add('active');
+            
+            // 更新导航按钮状态
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (pageName === 'admin') {
+                document.querySelector('.nav-btn:nth-child(2)').classList.add('active');
+            } else {
+                document.querySelector('.nav-btn:nth-child(1)').classList.add('active');
+            }
+            
+            // 如果是管理页面，加载问题列表
+            if (pageName === 'admin') {
+                loadQuestionTable();
+            }
+        }
+
+        function goBack() {
+            showPage(previousPage);
+        }
+
+        // ===== 搜索功能 =====
+        function handleSearch() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            
+            if (keyword === '') {
+                document.getElementById('searchResults').style.display = 'none';
+                document.getElementById('hotSection').style.display = 'block';
+                return;
+            }
+            
+            // 模糊匹配
+            const results = questions.filter(q => 
+                q.title.toLowerCase().includes(keyword.toLowerCase()) ||
+                q.tags.some(tag => tag.toLowerCase().includes(keyword.toLowerCase()))
+            );
+            
+            // 显示结果
+            document.getElementById('searchResults').style.display = 'block';
+            document.getElementById('hotSection').style.display = 'none';
+            document.getElementById('resultCount').textContent = results.length;
+            
+            const resultList = document.getElementById('resultList');
+            resultList.innerHTML = results.map(q => createQuestionCard(q)).join('');
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResults').style.display = 'none';
+            document.getElementById('hotSection').style.display = 'block';
+        }
+
+        // ===== 创建问题卡片 =====
+        function createQuestionCard(question) {
+            return `
+                <div class="question-item" onclick="showQuestionDetail(${question.id})">
+                    <div class="question-title">📦 ${question.title}</div>
+                    <div class="question-meta">
+                        ${question.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        <span>📊 查询 ${question.viewCount} 次</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===== 加载热门问题 =====
+        function loadHotQuestions() {
+            const hotQuestions = questions
+                .sort((a, b) => b.viewCount - a.viewCount)
+                .slice(0, 5);
+            
+            const container = document.getElementById('hotQuestions');
+            container.innerHTML = hotQuestions.map(q => createQuestionCard(q)).join('');
+        }
+
+        // ===== 加载分类 =====
+        function loadCategories() {
+            const categories = [
+                { name: '运输', icon: '🚛', count: questions.filter(q => q.category === '运输').length },
+                { name: '包装', icon: '📦', count: questions.filter(q => q.category === '包装').length },
+                { name: '温控', icon: '🌡️', count: questions.filter(q => q.category === '温控').length },
+                { name: '客诉', icon: '💬', count: questions.filter(q => q.category === '客诉').length }
+            ];
+            
+            const container = document.getElementById('categories');
+            container.innerHTML = categories.map(cat => `
+                <div class="category-card" onclick="showCategoryQuestions('${cat.name}')">
+                    <div class="category-icon">${cat.icon}</div>
+                    <div class="category-name">${cat.name}</div>
+                    <div class="category-count">${cat.count} 个问题</div>
+                </div>
+            `).join('');
+        }
+
+        // ===== 显示分类问题 =====
+        function showCategoryQuestions(category) {
+            previousPage = 'home';
+            
+            const categoryQuestions = questions.filter(q => q.category === category);
+            
+            document.getElementById('categoryTitle').textContent = `${category}相关问题`;
+            document.getElementById('listCount').textContent = categoryQuestions.length;
+            
+            const container = document.getElementById('questionList');
+            container.innerHTML = categoryQuestions.map(q => createQuestionCard(q)).join('');
+            
+            showPage('list');
+        }
+
+        // ===== 显示问题详情 =====
+        function showQuestionDetail(id) {
+            const question = questions.find(q => q.id === id);
+            if (!question) return;
+            
+            previousPage = 'list';
+            currentQuestion = question;
+            
+            // 增加查询次数
+            question.viewCount++;
+            
+            // 显示详情
+            document.getElementById('answerTitle').textContent = question.title;
+            document.getElementById('answerMeta').innerHTML = `
+                ${question.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                <span>📊 查询 ${question.viewCount} 次</span>
+            `;
+            
+            let content = question.answer;
+            if (question.images && question.images.length > 0) {
+                content += question.images.map(img => 
+                    `<img src="${img}" class="answer-image" alt="问题图片">`
+                ).join('');
+            }
+            
+            document.getElementById('answerContent').innerHTML = content;
+            
+            showPage('detail');
+        }
+
+        // ===== 提交反馈 =====
+        function submitFeedback(isHelpful) {
+            if (!currentQuestion) return;
+            
+            if (isHelpful) {
+                currentQuestion.helpful++;
+                showToast('感谢您的反馈！', 'success');
+            } else {
+                currentQuestion.notHelpful++;
+                showToast('我们会持续改进！', 'success');
+            }
+            
+            // 更新按钮状态
+            document.querySelectorAll('.feedback-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (isHelpful) {
+                document.querySelector('.feedback-btn:nth-child(1)').classList.add('active');
+            } else {
+                document.querySelector('.feedback-btn:nth-child(2)').classList.add('active');
+            }
+        }
+
+        // ===== 管理后台 =====
+        function loadQuestionTable() {
+            const tbody = document.getElementById('questionTable');
+            tbody.innerHTML = questions.map(q => `
+                <tr>
+                    <td>${q.title}</td>
+                    <td>${q.category}</td>
+                    <td>${q.tags.map(tag => `<span class="tag">${tag}</span>`).join(' ')}</td>
+                    <td>${q.viewCount}</td>
+                    <td>
+                        <button class="action-btn action-btn-edit" onclick="editQuestion(${q.id})">编辑</button>
+                        <button class="action-btn action-btn-delete" onclick="deleteQuestion(${q.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = '添加问题';
+            document.getElementById('questionForm').reset();
+            uploadedImages = [];
+            document.getElementById('imagePreview').innerHTML = '';
+            currentQuestion = null;
+            document.getElementById('questionModal').classList.add('active');
+        }
+
+        function editQuestion(id) {
+            const question = questions.find(q => q.id === id);
+            if (!question) return;
+            
+            currentQuestion = question;
+            document.getElementById('modalTitle').textContent = '编辑问题';
+            document.getElementById('questionTitle').value = question.title;
+            document.getElementById('questionCategory').value = question.category;
+            document.getElementById('questionTags').value = question.tags.join(', ');
+            document.getElementById('questionAnswer').value = question.answer.replace(/<[^>]*>/g, '');
+            
+            uploadedImages = question.images || [];
+            updateImagePreview();
+            
+            document.getElementById('questionModal').classList.add('active');
+        }
+
+        function deleteQuestion(id) {
+            if (!confirm('确定要删除这个问题吗？')) return;
+            
+            questions = questions.filter(q => q.id !== id);
+            loadQuestionTable();
+            showToast('删除成功！', 'success');
+        }
+
+        function closeModal() {
+            document.getElementById('questionModal').classList.remove('active');
+        }
+
+        function saveQuestion() {
+            const title = document.getElementById('questionTitle').value.trim();
+            const category = document.getElementById('questionCategory').value;
+            const tags = document.getElementById('questionTags').value.split(',').map(t => t.trim()).filter(t => t);
+            const answer = document.getElementById('questionAnswer').value.trim();
+            
+            if (!title || !category || !answer) {
+                showToast('请填写必填项！', 'error');
+                return;
+            }
+            
+            if (currentQuestion) {
+                // 编辑
+                currentQuestion.title = title;
+                currentQuestion.category = category;
+                currentQuestion.tags = tags;
+                currentQuestion.answer = answer;
+                currentQuestion.images = uploadedImages;
+            } else {
+                // 添加
+                const newQuestion = {
+                    id: Date.now(),
+                    title,
+                    category,
+                    tags,
+                    answer,
+                    images: uploadedImages,
+                    viewCount: 0,
+                    helpful: 0,
+                    notHelpful: 0
+                };
+                questions.push(newQuestion);
+            }
+            
+            closeModal();
+            loadQuestionTable();
+            loadHotQuestions();
+            loadCategories();
+            showToast('保存成功！', 'success');
+        }
+
+        // ===== 图片上传 =====
+        function handleImageUpload(event) {
+            const files = event.target.files;
+            
+            for (let file of files) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImages.push(e.target.result);
+                    updateImagePreview();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateImagePreview() {
+            const container = document.getElementById('imagePreview');
+            container.innerHTML = uploadedImages.map((img, index) => `
+                <div class="preview-item">
+                    <img src="${img}" alt="预览图片">
+                    <button class="preview-remove" onclick="removeImage(${index})">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            updateImagePreview();
+        }
+
+        // ===== Toast 提示 =====
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // ===== 初始化 =====
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHotQuestions();
+            loadCategories();
+        });
+    </script>
+</body>
+</html>
